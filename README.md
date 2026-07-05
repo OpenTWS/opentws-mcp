@@ -42,6 +42,17 @@ fetched 20 at a time; failures are reported per strike instead of failing the wh
 dotnet build src/TwsMcpServer/TwsMcpServer.csproj
 ```
 
+### Docker
+
+A container image is built and published to GHCR (`ghcr.io/amittleider/tws-mcp-server`) on every push to `main`
+and on version tags (`v*.*.*`) by [.github/workflows/docker.yml](.github/workflows/docker.yml).
+
+To build it locally:
+
+```sh
+docker build -t tws-mcp-server .
+```
+
 ## Configuration (environment variables)
 
 | Variable | Default | Meaning |
@@ -53,13 +64,30 @@ dotnet build src/TwsMcpServer/TwsMcpServer.csproj
 
 ## Registering with a client
 
-Claude Code:
+The server speaks MCP over stdio, so any client just needs a command that launches it and keeps stdin/stdout
+attached. Below are examples running from source with `dotnet run` and from the Docker image.
+
+TWS/IB Gateway must be reachable from wherever the server process runs. When running the server in Docker on
+macOS/Windows, use `host.docker.internal` as `TWS_HOST` to reach TWS on the host; on Linux, either add
+`--network host` to `docker run` (and keep `TWS_HOST=127.0.0.1`) or use the host's LAN IP.
+
+### Claude Code
+
+From source:
 
 ```sh
 claude mcp add tws -- dotnet run --project /path/to/tws-mcp-server/src/TwsMcpServer
 ```
 
-Claude Desktop (`claude_desktop_config.json`):
+From the Docker image:
+
+```sh
+claude mcp add tws -- docker run -i --rm -e TWS_HOST=host.docker.internal -e TWS_PORT=7497 ghcr.io/amittleider/tws-mcp-server:main
+```
+
+### Claude Desktop (`claude_desktop_config.json`)
+
+From source:
 
 ```json
 {
@@ -73,10 +101,35 @@ Claude Desktop (`claude_desktop_config.json`):
 }
 ```
 
-MCP Inspector:
+From the Docker image:
+
+```json
+{
+  "mcpServers": {
+    "tws": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "TWS_HOST=host.docker.internal",
+        "-e", "TWS_PORT=7497",
+        "-e", "TWS_MARKET_DATA_TYPE=3",
+        "ghcr.io/amittleider/tws-mcp-server:main"
+      ]
+    }
+  }
+}
+```
+
+### MCP Inspector
 
 ```sh
 npx @modelcontextprotocol/inspector dotnet run --project src/TwsMcpServer
+```
+
+Or against the Docker image:
+
+```sh
+npx @modelcontextprotocol/inspector docker run -i --rm -e TWS_HOST=host.docker.internal ghcr.io/amittleider/tws-mcp-server:main
 ```
 
 ## Notes
