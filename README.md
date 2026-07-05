@@ -36,17 +36,9 @@ fetched 20 at a time; failures are reported per strike instead of failing the wh
 - .NET 8+ SDK
 - TWS or IB Gateway running with API connections enabled
   (Configure → API → Settings → *Enable ActiveX and Socket Clients*; add `127.0.0.1` to trusted IPs)
-- A sibling checkout of `AutoFinance.Broker` with its submodule initialized (see Building)
-
 ## Building
 
 ```sh
-# Sibling checkout expected by the project reference:
-#   <parent>/AutoFinance.Broker
-#   <parent>/tws-mcp-server
-git clone https://github.com/amittleider/AutoFinance.Broker.git
-git -C AutoFinance.Broker submodule update --init
-
 dotnet build src/TwsMcpServer/TwsMcpServer.csproj
 ```
 
