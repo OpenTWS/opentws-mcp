@@ -1,11 +1,12 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+ARG TARGETARCH
 WORKDIR /src
 
 COPY src/TwsMcpServer/TwsMcpServer.csproj src/TwsMcpServer/
-RUN dotnet restore src/TwsMcpServer/TwsMcpServer.csproj
+RUN dotnet restore src/TwsMcpServer/TwsMcpServer.csproj -a $TARGETARCH
 
 COPY src/TwsMcpServer/ src/TwsMcpServer/
-RUN dotnet publish src/TwsMcpServer/TwsMcpServer.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/TwsMcpServer/TwsMcpServer.csproj -c Release -a $TARGETARCH -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/runtime:8.0 AS final
 WORKDIR /app

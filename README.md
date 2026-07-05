@@ -44,8 +44,9 @@ dotnet build src/TwsMcpServer/TwsMcpServer.csproj
 
 ### Docker
 
-A container image is built and published to GHCR (`ghcr.io/amittleider/tws-mcp-server`) on every push to `main`
-and on version tags (`v*.*.*`) by [.github/workflows/docker.yml](.github/workflows/docker.yml).
+A multi-arch container image (`linux/amd64` and `linux/arm64`, including Apple Silicon) is built and published
+to GHCR (`ghcr.io/amittleider/tws-mcp-server`) on every push to `main` and on version tags (`v*.*.*`) by
+[.github/workflows/docker.yml](.github/workflows/docker.yml).
 
 To build it locally:
 
