@@ -48,7 +48,8 @@ public class ContractTools(TwsService tws)
         [Description("Currency, default USD")] string currency = "USD",
         [Description("For OPT/FUT: last trade date or contract month, format yyyyMMdd or yyyyMM")] string? lastTradeDateOrContractMonth = null,
         [Description("For OPT: strike price")] double? strike = null,
-        [Description("For OPT: right, C for call or P for put")] string? right = null)
+        [Description("For OPT: right, C for call or P for put")] string? right = null,
+        [Description("For OPT/FUT: trading class to disambiguate contracts, e.g. pin to the standard option class (usually equal to the symbol) instead of an adjusted/special class such as 2MSFT. Without this, an expiry/strike that only exists in an adjusted class can silently resolve to the wrong contract.")] string? tradingClass = null)
     {
         var controller = await tws.GetControllerAsync();
 
@@ -73,6 +74,11 @@ public class ContractTools(TwsService tws)
         if (right != null)
         {
             contract.Right = right;
+        }
+
+        if (tradingClass != null)
+        {
+            contract.TradingClass = tradingClass;
         }
 
         var details = await controller.GetContractAsync(contract);
