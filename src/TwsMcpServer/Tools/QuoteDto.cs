@@ -1,4 +1,4 @@
-using AutoFinance.Broker.InteractiveBrokers.Models;
+using OpenTws.InteractiveBrokers.Models;
 
 namespace TwsMcpServer.Tools;
 
