@@ -1,7 +1,7 @@
-# tws-mcp-server
+# opentws-mcp
 
 A **read-only** [MCP](https://modelcontextprotocol.io/) server for Interactive Brokers TWS / IB Gateway, built on the
-[AutoFinance.Broker](https://github.com/amittleider/AutoFinance.Broker) wrapper. It lets MCP clients
+[OpenTWS .NET library](https://github.com/OpenTWS/opentws-dotnet). It lets MCP clients
 (Claude Desktop, Claude Code, MCP Inspector, ...) query options chains, option prices with greeks, quotes,
 historical data, positions, account values, open orders, executions and PnL.
 
@@ -36,6 +36,7 @@ fetched 20 at a time; failures are reported per strike instead of failing the wh
 - .NET 8+ SDK
 - TWS or IB Gateway running with API connections enabled
   (Configure → API → Settings → *Enable ActiveX and Socket Clients*; add `127.0.0.1` to trusted IPs)
+
 ## Building
 
 ```sh
@@ -45,13 +46,13 @@ dotnet build src/TwsMcpServer/TwsMcpServer.csproj
 ### Docker
 
 A multi-arch container image (`linux/amd64` and `linux/arm64`, including Apple Silicon) is built and published
-to GHCR (`ghcr.io/amittleider/tws-mcp-server`) on every push to `main` and on version tags (`v*.*.*`) by
+to GHCR (`ghcr.io/opentws/opentws-mcp`) on every push to `main` and on version tags (`v*.*.*`) by
 [.github/workflows/docker.yml](.github/workflows/docker.yml).
 
 To build it locally:
 
 ```sh
-docker build -t tws-mcp-server .
+docker build -t opentws-mcp .
 ```
 
 ## Configuration (environment variables)
@@ -77,13 +78,13 @@ macOS/Windows, use `host.docker.internal` as `TWS_HOST` to reach TWS on the host
 From source:
 
 ```sh
-claude mcp add tws -- dotnet run --project /path/to/tws-mcp-server/src/TwsMcpServer
+claude mcp add opentws -- dotnet run --project /path/to/opentws-mcp/src/TwsMcpServer
 ```
 
 From the Docker image:
 
 ```sh
-claude mcp add tws -- docker run -i --rm -e TWS_HOST=host.docker.internal -e TWS_PORT=7497 ghcr.io/amittleider/tws-mcp-server:main
+claude mcp add opentws -- docker run -i --rm -e TWS_HOST=host.docker.internal -e TWS_PORT=7497 ghcr.io/opentws/opentws-mcp:main
 ```
 
 ### Claude Desktop (`claude_desktop_config.json`)
@@ -93,9 +94,9 @@ From source:
 ```json
 {
   "mcpServers": {
-    "tws": {
+    "opentws": {
       "command": "dotnet",
-      "args": ["run", "--project", "/path/to/tws-mcp-server/src/TwsMcpServer"],
+      "args": ["run", "--project", "/path/to/opentws-mcp/src/TwsMcpServer"],
       "env": { "TWS_PORT": "7497", "TWS_MARKET_DATA_TYPE": "3" }
     }
   }
@@ -107,14 +108,14 @@ From the Docker image:
 ```json
 {
   "mcpServers": {
-    "tws": {
+    "opentws": {
       "command": "docker",
       "args": [
         "run", "-i", "--rm",
         "-e", "TWS_HOST=host.docker.internal",
         "-e", "TWS_PORT=7497",
         "-e", "TWS_MARKET_DATA_TYPE=3",
-        "ghcr.io/amittleider/tws-mcp-server:main"
+        "ghcr.io/opentws/opentws-mcp:main"
       ]
     }
   }
@@ -130,11 +131,23 @@ npx @modelcontextprotocol/inspector dotnet run --project src/TwsMcpServer
 Or against the Docker image:
 
 ```sh
-npx @modelcontextprotocol/inspector docker run -i --rm -e TWS_HOST=host.docker.internal ghcr.io/amittleider/tws-mcp-server:main
+npx @modelcontextprotocol/inspector docker run -i --rm -e TWS_HOST=host.docker.internal ghcr.io/opentws/opentws-mcp:main
 ```
 
 ## Notes
 
 - Logging goes to stderr only; stdout is reserved for the MCP protocol.
-- The first tool call connects to TWS and waits ~5 seconds for the socket to settle (a TWS quirk handled by the wrapper).
+- The first tool call connects to TWS and waits ~5 seconds for the socket to settle (a TWS quirk handled by the OpenTWS library).
 - Future candidates (not implemented): `search_symbols` (`reqMatchingSymbols`), `get_news_providers`, `reqAccountSummary`-based summaries, market depth, scanners, fundamental data.
+
+## The OpenTWS project
+
+| Repository | Description | Distribution |
+|---|---|---|
+| [opentws-dotnet](https://github.com/OpenTWS/opentws-dotnet) | Async .NET client library for the TWS API | [`OpenTws`](https://www.nuget.org/packages/OpenTws/) on NuGet |
+| [opentws-mcp](https://github.com/OpenTWS/opentws-mcp) | Read-only MCP server exposing TWS data to AI clients like Claude (this repository) | [`ghcr.io/opentws/opentws-mcp`](https://github.com/OpenTWS/opentws-mcp/pkgs/container/opentws-mcp) |
+| [ib-api-dotnet](https://github.com/OpenTWS/ib-api-dotnet) | Interactive Brokers' official C# client, repackaged for modern .NET | [`OpenTws.IbApi`](https://www.nuget.org/packages/OpenTws.IbApi/) on NuGet |
+
+## Disclaimer
+
+OpenTWS is an unofficial, community-maintained project and is not affiliated with or endorsed by Interactive Brokers.
