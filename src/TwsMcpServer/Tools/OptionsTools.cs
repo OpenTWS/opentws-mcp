@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using AutoFinance.Broker.InteractiveBrokers.Models;
+using OpenTws.InteractiveBrokers.Models;
 using IBApi;
 using ModelContextProtocol.Server;
 
